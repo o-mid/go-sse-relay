@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Stream tokens accept channel names that contain `.`
+- Ingest and mint reject oversized bodies with 413
+- Replay ring and hub cap channel and subscriber counts
+- SSE writes use a deadline; SIGTERM cancels open streams
+- Process refuses to start without secrets unless `ALLOW_INSECURE=1`
+- `.env` is loaded at startup
+- CI runs gofmt, vet, staticcheck, race tests, and build
+
 ## v0.2.0 — 2026-08-08
 
 - Signed stream tokens (`STREAM_SECRET`, `POST /v1/tokens`)

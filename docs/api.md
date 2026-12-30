@@ -41,6 +41,7 @@ Success (`202`):
 | 400 | Bad channel, bad JSON, missing `type` |
 | 401 | Secret configured and signature wrong/missing |
 | 405 | Method is not POST |
+| 413 | Body larger than 1 MiB |
 
 ## `POST /v1/tokens`
 
@@ -66,14 +67,18 @@ Embedded browser demo.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
+| `ALLOW_INSECURE` | empty | Set to `1` to start without secrets |
 | `LISTEN_ADDR` | `127.0.0.1:8080` | Bind address |
 | `INSTANCE_ID` | `relay-1` | Origin id for bus echo suppression |
-| `HOOK_SECRET` | empty | Ingest HMAC |
-| `STREAM_SECRET` | empty | Enable stream token checks |
+| `HOOK_SECRET` | empty | Ingest HMAC. Required unless `ALLOW_INSECURE=1` |
+| `STREAM_SECRET` | empty | Stream token checks. Required unless `ALLOW_INSECURE=1` |
 | `TOKEN_MINT_SECRET` | falls back | Mint auth for `/v1/tokens` |
 | `TOKEN_TTL_SECONDS` | `3600` | Default token TTL |
 | `REPLAY_CAPACITY` | `64` | Per-channel replay size |
+| `MAX_CHANNELS` | `1024` | Replay histories kept in memory |
+| `MAX_SUBSCRIBERS` | `4096` | Live SSE streams per process |
 | `SUBSCRIBER_BUFFER` | `16` | Per-subscriber buffer |
+| `STREAM_WRITE_TIMEOUT` | `10` | Seconds allowed for one SSE write |
 | `BUS` | `memory` | `memory`, `redis`, or `nats` |
 | `REDIS_URL` | empty | Required for `BUS=redis` |
 | `NATS_URL` | `nats://127.0.0.1:4222` | Used for `BUS=nats` |

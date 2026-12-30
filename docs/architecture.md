@@ -50,6 +50,8 @@
 - Hub and ring are in memory per process.
 - Bus carries live events across instances; replay is still local.
 - Nodes ignore bus messages with their own `INSTANCE_ID` origin.
+- SIGTERM cancels open streams, then `Shutdown` waits up to 5 seconds.
+- A full subscriber buffer drops that event. Publish does not wait on a slow client.
 
 ## Non-goals (still)
 

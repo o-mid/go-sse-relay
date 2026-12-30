@@ -40,3 +40,22 @@ func TestRingUnknownLastIDReplaysAll(t *testing.T) {
 		t.Fatalf("got=%v", got)
 	}
 }
+
+func TestRingEvictsOldestChannelWhenOverLimit(t *testing.T) {
+	r := buffer.NewWithLimit(2, 2)
+	r.Add(hub.Event{ID: "1", Channel: "a"})
+	r.Add(hub.Event{ID: "2", Channel: "b"})
+	r.Add(hub.Event{ID: "3", Channel: "c"})
+	if r.ChannelCount() != 2 {
+		t.Fatalf("channels=%d want 2", r.ChannelCount())
+	}
+	if got := r.Since("a", ""); len(got) != 0 {
+		t.Fatalf("oldest channel still present: %v", got)
+	}
+	if got := r.Since("b", ""); len(got) != 1 || got[0].ID != "2" {
+		t.Fatalf("b=%v", got)
+	}
+	if got := r.Since("c", ""); len(got) != 1 || got[0].ID != "3" {
+		t.Fatalf("c=%v", got)
+	}
+}

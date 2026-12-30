@@ -22,21 +22,35 @@ type Subscriber struct {
 	C       chan Event
 }
 
+const defaultMaxSubscribers = 4096
+
 // Hub keeps channel subscribers and publishes events to them.
 type Hub struct {
-	mu   sync.RWMutex
-	subs map[string]map[*Subscriber]struct{}
-	seq  atomic.Uint64
+	mu      sync.RWMutex
+	subs    map[string]map[*Subscriber]struct{}
+	seq     atomic.Uint64
+	maxSubs int
+	nsubs   int
 }
 
 // New creates an empty hub.
 func New() *Hub {
+	return NewWithLimit(defaultMaxSubscribers)
+}
+
+// NewWithLimit creates a hub that accepts at most maxSubscribers live streams.
+func NewWithLimit(maxSubscribers int) *Hub {
+	if maxSubscribers < 1 {
+		maxSubscribers = 1
+	}
 	return &Hub{
-		subs: make(map[string]map[*Subscriber]struct{}),
+		subs:    make(map[string]map[*Subscriber]struct{}),
+		maxSubs: maxSubscribers,
 	}
 }
 
 // Subscribe registers a buffered subscriber on channel.
+// It returns nil when the hub is already at its subscriber limit.
 func (h *Hub) Subscribe(channel string, buffer int) *Subscriber {
 	if buffer < 1 {
 		buffer = 1
@@ -47,10 +61,14 @@ func (h *Hub) Subscribe(channel string, buffer int) *Subscriber {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.nsubs >= h.maxSubs {
+		return nil
+	}
 	if h.subs[channel] == nil {
 		h.subs[channel] = make(map[*Subscriber]struct{})
 	}
 	h.subs[channel][sub] = struct{}{}
+	h.nsubs++
 	return sub
 }
 
@@ -72,6 +90,7 @@ func (h *Hub) Unsubscribe(sub *Subscriber) {
 	if len(set) == 0 {
 		delete(h.subs, sub.Channel)
 	}
+	h.nsubs--
 	close(sub.C)
 }
 

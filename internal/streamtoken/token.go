@@ -51,15 +51,20 @@ func Verify(secret, raw, wantChannel string, now time.Time) error {
 		return fmt.Errorf("token required")
 	}
 	parts := strings.Split(raw, ".")
-	if len(parts) != 4 || parts[0] != "v1" {
+	// Channel names may contain '.', so take version, expiry, and signature
+	// from the ends and treat everything in between as the channel.
+	if len(parts) < 4 || parts[0] != "v1" {
 		return fmt.Errorf("invalid token format")
 	}
-	channel := parts[1]
-	expUnix, err := strconv.ParseInt(parts[2], 10, 64)
+	sig := parts[len(parts)-1]
+	expUnix, err := strconv.ParseInt(parts[len(parts)-2], 10, 64)
 	if err != nil {
 		return fmt.Errorf("invalid token expiry")
 	}
-	sig := parts[3]
+	channel := strings.Join(parts[1:len(parts)-2], ".")
+	if channel == "" {
+		return fmt.Errorf("invalid token format")
+	}
 	expected := sign(secret, channel, expUnix)
 	if subtle.ConstantTimeCompare([]byte(strings.ToLower(expected)), []byte(strings.ToLower(sig))) != 1 {
 		return fmt.Errorf("invalid token signature")

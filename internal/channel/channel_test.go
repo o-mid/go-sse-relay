@@ -9,14 +9,14 @@ import (
 
 func TestValid(t *testing.T) {
 	cases := map[string]bool{
-		"demo_user":   true,
-		"user-1":      true,
-		"tenant:42":   true,
-		"a.b":         true,
-		"":            false,
-		"bad channel": false,
-		"../x":        false,
-		"a/b":         false,
+		"demo_user":              true,
+		"user-1":                 true,
+		"tenant:42":              true,
+		"a.b":                    true,
+		"":                       false,
+		"bad channel":            false,
+		"../x":                   false,
+		"a/b":                    false,
 		strings.Repeat("x", 129): false,
 		strings.Repeat("x", 128): true,
 	}
