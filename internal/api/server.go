@@ -44,6 +44,7 @@ func NewMux(cfg config.Config, h *hub.Hub, ring *buffer.Ring, eventBus bus.Bus) 
 		Ring:          ring,
 		SubscriberBuf: cfg.SubscriberBuf,
 		StreamSecret:  cfg.StreamSecret,
+		WriteTimeout:  time.Duration(cfg.StreamWriteTimeout) * time.Second,
 	})
 	mux.Handle("GET /", webui.Handler())
 	return mux
