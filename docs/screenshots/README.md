@@ -7,4 +7,4 @@ Captured from the embedded browser demo (`GET /`).
 | `demo-idle.jpg` / `.png` | Guided 3-step UI before connect |
 | `demo-live.jpg` / `.png` | Streaming channel with a published `payment.updated` event |
 
-Live host: https://go-sse-relay-production.up.railway.app
+These images are from the embedded demo UI. They are not a live hosted status check.

@@ -10,7 +10,7 @@ A lot of backends learn about the real outcome of a payment, registration, or pa
 - subscribers listen on that same channel over **SSE**
 - a short **replay buffer** covers reconnects
 
-It is intentionally small. One process, memory only, no database.
+It is intentionally small. The default bus is in-process memory. Redis or NATS can copy live events to other processes. There is no database.
 
 ## Channel
 
@@ -57,7 +57,7 @@ When `HOOK_SECRET` is set, ingest requires a hex SHA-256 HMAC of the raw body in
 - `X-Signature`, or
 - `X-Hub-Signature-256` (`sha256=<hex>` is accepted)
 
-Streams are not authenticated in v0.1. Put the relay behind your own edge auth if channels are sensitive.
+When `STREAM_SECRET` is empty, subscribe is open. The process refuses to start in that mode unless `ALLOW_INSECURE=1`.
 
 ## Stream tokens
 

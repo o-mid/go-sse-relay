@@ -25,13 +25,13 @@ docker compose up -d nats
 Terminal A:
 
 ```bash
-INSTANCE_ID=relay-a BUS=redis REDIS_URL=redis://127.0.0.1:6379/0 LISTEN_ADDR=127.0.0.1:8080 make run
+INSTANCE_ID=relay-a BUS=redis REDIS_URL=redis://127.0.0.1:6379/0 LISTEN_ADDR=127.0.0.1:8080 ALLOW_INSECURE=1 make run
 ```
 
 Terminal B:
 
 ```bash
-INSTANCE_ID=relay-b BUS=redis REDIS_URL=redis://127.0.0.1:6379/0 LISTEN_ADDR=127.0.0.1:8081 make run
+INSTANCE_ID=relay-b BUS=redis REDIS_URL=redis://127.0.0.1:6379/0 LISTEN_ADDR=127.0.0.1:8081 ALLOW_INSECURE=1 make run
 ```
 
 Subscribe on B, publish on A:

@@ -1,6 +1,6 @@
 # Stream auth
 
-When `STREAM_SECRET` is empty (default), anyone who knows a channel name can subscribe. That is fine for local demos.
+Startup requires `STREAM_SECRET` unless `ALLOW_INSECURE=1`. With insecure mode and an empty secret, anyone who knows a channel name can subscribe. That is only for local demos.
 
 When `STREAM_SECRET` is set, `GET /v1/stream` requires a signed token for that channel.
 
