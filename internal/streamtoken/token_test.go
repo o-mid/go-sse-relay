@@ -39,3 +39,16 @@ func TestVerifySkippedWithoutSecret(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMintAndVerifyChannelWithDots(t *testing.T) {
+	tok, err := streamtoken.Mint("s3cret", "a.b", time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := streamtoken.Verify("s3cret", tok.Raw, "a.b", time.Now().UTC()); err != nil {
+		t.Fatalf("verify dotted channel: %v token=%q", err, tok.Raw)
+	}
+	if err := streamtoken.Verify("s3cret", tok.Raw, "a", time.Now().UTC()); err == nil {
+		t.Fatal("expected channel mismatch")
+	}
+}
