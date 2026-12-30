@@ -1,8 +1,9 @@
 package api
 
 import (
+	"crypto/sha256"
+	"crypto/subtle"
 	"encoding/json"
-	"io"
 	"net/http"
 	"strings"
 	"time"
@@ -37,9 +38,8 @@ func (h *TokenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "token mint secret not configured", http.StatusServiceUnavailable)
 		return
 	}
-	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<16))
-	if err != nil {
-		http.Error(w, "read body", http.StatusBadRequest)
+	body, ok := readLimitedBody(w, r, maxTokenBody)
+	if !ok {
 		return
 	}
 	if !mintAuthorized(h.MintSecret, body, r) {
@@ -59,6 +59,10 @@ func (h *TokenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	ttl := h.DefaultTTL
 	if req.TTLSeconds > 0 {
+		if req.TTLSeconds > 7*24*3600 {
+			http.Error(w, "ttl_seconds too large", http.StatusBadRequest)
+			return
+		}
 		ttl = time.Duration(req.TTLSeconds) * time.Second
 	}
 	tok, err := streamtoken.Mint(h.StreamSecret, ch, ttl)
@@ -76,7 +80,7 @@ func (h *TokenHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func mintAuthorized(secret string, body []byte, r *http.Request) bool {
 	bearer := strings.TrimSpace(strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer "))
-	if bearer != "" && bearer == secret {
+	if bearer != "" && secretEqual(bearer, secret) {
 		return true
 	}
 	sig := r.Header.Get("X-Signature")
@@ -84,4 +88,10 @@ func mintAuthorized(secret string, body []byte, r *http.Request) bool {
 		sig = r.Header.Get("X-Hub-Signature-256")
 	}
 	return auth.ValidHMACSHA256(secret, body, sig)
+}
+
+func secretEqual(a, b string) bool {
+	ah := sha256.Sum256([]byte(a))
+	bh := sha256.Sum256([]byte(b))
+	return subtle.ConstantTimeCompare(ah[:], bh[:]) == 1
 }
