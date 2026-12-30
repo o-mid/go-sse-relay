@@ -10,9 +10,9 @@ import (
 
 // NATS fans events over a NATS subject.
 type NATS struct {
-	nc   *nats.Conn
-	sub  *nats.Subscription
-	url  string
+	nc  *nats.Conn
+	sub *nats.Subscription
+	url string
 }
 
 // NewNATS connects to a NATS server URL.
